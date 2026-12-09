@@ -14,7 +14,7 @@ ChartJS.register(
 );
 
 // ─── CONFIG ───────────────────────────────────────────────────────────────────
-const API = 'http://localhost:3001';
+const API = import.meta.env.VITE_API_URL ?? 'http://localhost:3001';
 
 const LABELS = {
   1: 'Sangat Rendah',

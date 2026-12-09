@@ -1,3 +1,5 @@
+-- Kolom disesuaikan dengan query di src/controllers/*. Idempotent: aman dijalankan ulang tiap deploy.
+
 CREATE TABLE IF NOT EXISTS users (
   id SERIAL PRIMARY KEY,
   name VARCHAR(120) NOT NULL,
@@ -13,12 +15,17 @@ CREATE TABLE IF NOT EXISTS field_points (
   jenis VARCHAR(50) NOT NULL,
   nama VARCHAR(150) NOT NULL,
   tanggal DATE NOT NULL,
+  tanah_user TEXT,
+  lokasi TEXT,
+  daerah TEXT,
   deskripsi TEXT,
-  kondisi_tanah VARCHAR(200) NOT NULL,
-  status_tindak_lanjut VARCHAR(100) NOT NULL,
+  kondisi_tanah VARCHAR(200) NOT NULL DEFAULT '',
+  status_tindak_lanjut VARCHAR(100) NOT NULL DEFAULT '',
   radius INTEGER NOT NULL DEFAULT 100,
   lat DOUBLE PRECISION NOT NULL,
   lng DOUBLE PRECISION NOT NULL,
+  polygon_points JSONB,
+  area_type VARCHAR(20),
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
@@ -26,6 +33,7 @@ CREATE TABLE IF NOT EXISTS field_points (
 CREATE TABLE IF NOT EXISTS reports (
   id SERIAL PRIMARY KEY,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  point_id INTEGER REFERENCES field_points(id) ON DELETE SET NULL,
   title VARCHAR(150) NOT NULL,
   category VARCHAR(80) NOT NULL,
   message TEXT NOT NULL,
@@ -33,4 +41,27 @@ CREATE TABLE IF NOT EXISTS reports (
   admin_note TEXT,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS soil_analysis_results (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  point_id INTEGER REFERENCES field_points(id) ON DELETE SET NULL,
+  point_name TEXT,
+  lokasi TEXT,
+  daerah TEXT,
+  radius INTEGER,
+  n DOUBLE PRECISION, p DOUBLE PRECISION, k DOUBLE PRECISION, mg DOUBLE PRECISION,
+  n_source TEXT, p_source TEXT, k_source TEXT, mg_source TEXT,
+  umur DOUBLE PRECISION, luas DOUBLE PRECISION, protas DOUBLE PRECISION, jumlah_pohon DOUBLE PRECISION,
+  produksi DOUBLE PRECISION, prod_per_pohon DOUBLE PRECISION,
+  prod_n DOUBLE PRECISION, prod_p DOUBLE PRECISION, prod_k DOUBLE PRECISION, prod_mg DOUBLE PRECISION,
+  bio_n DOUBLE PRECISION, bio_p DOUBLE PRECISION, bio_k DOUBLE PRECISION, bio_mg DOUBLE PRECISION,
+  urea_awal DOUBLE PRECISION, tsp_awal DOUBLE PRECISION, kcl_awal DOUBLE PRECISION, dolomit_awal DOUBLE PRECISION,
+  urea_akhir DOUBLE PRECISION, tsp_akhir DOUBLE PRECISION, kcl_akhir DOUBLE PRECISION, dolomit_akhir DOUBLE PRECISION,
+  urea_app1 DOUBLE PRECISION, tsp_app1 DOUBLE PRECISION, kcl_app1 DOUBLE PRECISION, dolomit_app1 DOUBLE PRECISION,
+  urea_app2 DOUBLE PRECISION, tsp_app2 DOUBLE PRECISION, kcl_app2 DOUBLE PRECISION, dolomit_app2 DOUBLE PRECISION,
+  aplikasi1_total DOUBLE PRECISION, aplikasi2_total DOUBLE PRECISION, total_rekomendasi DOUBLE PRECISION,
+  admin_note TEXT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );

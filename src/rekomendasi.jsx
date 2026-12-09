@@ -9,7 +9,7 @@ import { Bar, Doughnut } from 'react-chartjs-2';
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend, ArcElement);
 
 // ─── CONFIG ───────────────────────────────────────────────────────────────────
-const API = 'http://localhost:3001';
+const API = import.meta.env.VITE_API_URL ?? 'http://localhost:3001';
 
 // ─── REKOMENDASI PUPUK ────────────────────────────────────────────────────────
 // Berdasarkan standar pemupukan Kementan RI
